@@ -1,0 +1,109 @@
+---
+title: "BIMM143_HW_6"
+author: "Nancy"
+format: html
+editor: visual
+---
+
+## Section 1: Improving analysis code by writing functions
+
+>A. Improve this regular R code by abstracting the main activities in your own new function. Note, we will go through this example together in the formal lecture. The main steps should entail running through the code to see if it works, simplifying to a core working code snippet, reducing any calculation duplication, and finally transferring your new streamlined code into a more useful function for you.
+
+First, let's run the code snippet to see how it works:
+
+```{r}
+# defining a dataframe with four columns
+df <- data.frame(a=1:10, b=seq(200,400,length=10), c=11:20, d=NA)
+
+# assigns each calculation to the column
+df$a <- (df$a - min(df$a)) / (max(df$a) - min(df$a))
+df$b <- (df$b - min(df$a)) / (max(df$b) - min(df$b))
+df$c <- (df$c - min(df$c)) / (max(df$c) - min(df$c))
+df$d <- (df$d - min(df$d)) / (max(df$a) - min(df$d)) 
+
+# Checking calculation output
+df$a
+df$b
+df$c
+df$d
+
+```
+
+A function to perform this analysis code:
+
+```{r}
+# define the function
+percent_of_range <- function(df_col) {
+  min <- min(df_col) # the minimum value
+  max <- max(df_col) # the maximum value
+  
+  col_range_percent <- ((df_col - min) / (max - min))
+  
+  print(col_range_percent)
+}
+```
+
+Let's test this function:
+
+```{r}
+percent_of_range(df$a)
+percent_of_range(df$b)
+percent_of_range(df$c)
+percent_of_range(df$d)
+```
+>B. Next improve the below example code for the analysis of protein drug interactions by abstracting the main activities in your own new function. Then answer questions 1 to 6 below. It is recommended that you start a new Project in RStudio in a new directory and then install the bio3d package noted in the R code below (N.B. you can use the command install.packages("bio3d") or the RStudio interface to do this).
+Then run through the code to see if it works, fix any copy/paste errors before simplifying to a core working code snippet, reducing any calculation duplication, and finally transferring it into a more useful function for you.
+
+Original Code:
+
+```{r}
+# Can you improve this analysis code?
+library(bio3d)
+s1 <- read.pdb("4AKE") # kinase with drug
+s2 <- read.pdb("1AKE") # kinase no drug
+s3 <- read.pdb("1E4Y") # kinase with drug
+
+names(s1)
+```
+
+```{r}
+s1.chainA <- trim.pdb(s1, chain="A", elety="CA")
+s2.chainA <- trim.pdb(s2, chain="A", elety="CA")
+s3.chainA <- trim.pdb(s1, chain="A", elety="CA")
+
+class(s1.chainA)
+
+```
+
+```{r}
+s1.b <- s1.chainA$atom$b
+
+class(s1.b)
+
+```
+
+```{r}
+plotb3(s1.b, sse=s1.chainA, typ="l", ylab="Bfactor")
+plotb3(s2.b, sse=s2.chainA, typ="l", ylab="Bfactor")
+plotb3(s3.b, sse=s3.chainA, typ="l", ylab="Bfactor")
+```
+
+
+
+>**Q1.** What type of object is returned from the read.pdb() function? 
+
+
+>**Q2.** What does the trim.pdb() function do?
+
+
+>**Q3.** What input parameter would turn off the marginal black and grey rectangles in the
+plots and what do they represent in this case?
+
+
+>**Q4.** What would be a better plot to compare across the different proteins?
+
+
+>**Q5.** Which proteins are more similar to each other in their B-factor trends. How could
+you quantify this? HINT: try the rbind(), dist() and hclust() functions together with a
+resulting dendrogram plot. Look up the documentation to see what each of these
+functions does.

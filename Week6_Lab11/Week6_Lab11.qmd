@@ -1,0 +1,282 @@
+---
+title: "Week6_Lab11"
+author: "Nancy"
+format: pdf
+editor: visual
+toc: TRUE
+---
+
+## Background
+
+We ran 3 Alphafold2 Predictions,
+
+- HIV-PR_monomer
+- HIV-PR_dimer
+- My find-a-gene protein sequence
+
+Here we analyze the resulting models and make some diagnostic plots that inform on model reliability
+
+## HIV-PR Monomer
+
+```{r}
+results_dir <- "/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b"
+
+list.files(path=results_dir, 
+           full.names = F, 
+           pattern = ".pdb")
+```
+
+```{r, input}
+pdb_files <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b", 
+           full.names = T, 
+           pattern = ".pdb")
+```
+
+```{r, read_pdbs}
+library(bio3d)
+
+pdbs <- pdbaln(pdb_files, fit = TRUE, exefile = "msa")
+pdbs
+```
+Calculate the RMSD of all models to each other
+
+```{r}
+rd <- rmsd(pdbs, fit=T)
+```
+```{r}
+range(rd)
+```
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+```
+```{r}
+# Read a reference PDB structure
+pdb <- read.pdb("1hsg")
+```
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2, sse=pdb)
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+```
+```{r}
+core <- core.find(pdbs)
+```
+
+```{r}
+core.inds <- print(core, vol=0.5)
+```
+```{r}
+xyz <- pdbfit(pdbs, core.inds, outpath="corefit_structures")
+```
+
+
+Calculate RMSF - how far apart each amino-acid is across all 5 Alphafold models
+
+```{r}
+rf <- rmsf(pdbs$xyz)
+
+plot.bio3d(rf)
+```
+
+### Residue Conservation
+
+```{r}
+aln_file <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b",
+                       pattern=".a3m$",
+                        full.names = TRUE)
+
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+```
+
+```{r}
+# aln
+```
+
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+plot(sim, typ="p")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+```
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(sim[1:99], m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="m1_conserv.pdb")
+```
+
+### pLDDT & PAE score plots
+
+The pLDDT scores are stores in the PDB models "B-factor" col and in a separate JSON format file in the results directory. We can use either:
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2)
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+```
+
+## 2. HIV -PR Dimer
+
+### Read the AF models
+
+```{r}
+pdb_files <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIVPrDimer_23119", 
+           full.names = T, 
+           pattern = ".pdb")
+```
+
+```{r}
+pdbs <- pdbaln(pdb_files, fit = TRUE, exefile = "msa")
+pdbs
+```
+
+### RMSD
+
+Calculate the RMSD of all models to each other
+
+```{r}
+rd <- rmsd(pdbs, fit=T)
+```
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+```
+
+### RMSF
+
+Calculate RMSF - how far apart each amino-acid is across all 5 Alphafold models
+
+```{r}
+rf <- rmsf(pdbs$xyz)
+
+plot.bio3d(rf)
+```
+
+### Residue Conservation
+
+```{r}
+aln_file <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b",
+                       pattern=".a3m$",
+                        full.names = TRUE)
+
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+```
+
+```{r}
+dim(aln$ali)
+```
+
+
+```{r}
+sim <- conserv(aln)
+plot(sim, typ="p")
+```
+```{r}
+plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
+       ylab="Conservation Score")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+```
+
+### pLDDT & PAE score plots
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(c(sim[1:99], sim[1:99]), m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="m2_conserv.pdb")
+```
+
+The pLDDT scores are stores in the PDB models "B-factor" col and in a separate JSON format file in the results directory. We can use either:
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2)
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+```
+```{r}
+library(jsonlite)
+
+# Listing of all PAE JSON files
+pae_files <- list.files(path=results_dir,
+                        pattern=".*model.*\\.json",
+                        full.names = TRUE)
+```
+
+```{r}
+pae1 <- read_json(pae_files[1],simplifyVector = TRUE)
+pae5 <- read_json(pae_files[5],simplifyVector = TRUE)
+
+attributes(pae1)
+```
+
+```{r}
+# Per-residue pLDDT scores 
+#  same as B-factor of PDB..
+head(pae1$plddt) 
+```
+
+```{r}
+plot.dmat(pae1$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)")
+```
+```{r}
+plot.dmat(pae5$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+```
+```{r}
+plot.dmat(pae1$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+```
+
+
+## 3. My Find-a-Gene Sequence
+
+### Read the AF Model
+
+
+### RMSD
+
+
+### RMSF
+
+
+### Residue Conservation
+
+
+### pLDDT & PAE score plots
+

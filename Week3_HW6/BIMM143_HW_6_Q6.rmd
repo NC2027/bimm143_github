@@ -1,0 +1,42 @@
+---
+output:
+  pdf_document: default
+  html_document: default
+---
+# Writing own function
+
+> **Q6.** How would you generalize the original code above to work with any set of input protein structures?
+
+The `plot_bfactor()` function makes a line graph plotting the bfactor value of every residue in a protein.
+
+Inputs to this function are: - the PDB database of a single protein - the specific chain of focus - the specific atom of focus (in this example, the alpha carbon)
+
+The ouput is a line graph with bfactor as the y-axis and residue number as the x-axis.
+
+The code is as follows:
+
+```{r}
+# Load bio3d package
+library(bio3d)
+
+# Define the input arguments for this bfactor plot function:
+plot_bfactor <- function(pdb_ID, pdb_chain, pdb_elety) {
+
+# Read the pdb provided and store as a pdb object named, s:
+s <- read.pdb(pdb_ID)
+
+# Filter s to keep only atoms with the desired chain and element type, storing as a pdb object
+s.chain <- trim.pdb(s, chain=pdb_chain, elety=pdb_elety)
+
+# Store the bfactor of every atom as a numeric vector
+s.bfactor <- s.chain$atom$b 
+
+# Plot the bfactor for each residue of the input protein as a line graph
+plot <- plotb3(s.bfactor, sse=s.chain, typ="l", ylab="Bfactor")
+
+return(plot)
+}
+
+# Testing this function on the 4AKE protein
+plot_bfactor(pdb_ID="4AKE", pdb_chain="A", pdb_elety="CA")
+```
