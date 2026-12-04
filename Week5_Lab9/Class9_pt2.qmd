@@ -19,14 +19,13 @@ library(bio3d)
 library(msa)
 ```
 
-## Analysis Pipeline 
+## Analysis Pipeline
 
-The main input will be a single database ID (accession number). We can change this in the future to tun our analysis on any protein family. 
+The main input will be a single database ID (accession number). We can change this in the future to tun our analysis on any protein family.
 
 ```{r}
 id <- "1ake_A"
 ```
-
 
 ```{r}
 aa <- get.seq(id)
@@ -43,7 +42,6 @@ hits <- NULL
 hits$pdb.id <- c('1AKE_A','6S36_A','6RZE_A','3HPR_A','1E4V_A','5EJE_A','1E4Y_A','3X2S_A','6HAP_A','6HAM_A','4K46_A','3GMT_A','4PZL_A')
 ```
 
- 
 ```{r}
 # Download releated PDB files
 files <- get.pdb(hits$pdb.id, path="pdbs", split=TRUE, gzip=TRUE)
@@ -71,7 +69,6 @@ pc.xray <- pca(pdbs)
 plot(pc.xray)
 ```
 
-
 ```{r}
 plot(pc.xray, pc.axes=c(1,2))
 ```
@@ -86,6 +83,3 @@ pc1 <- mktrj(pc.xray, pc=1, file="pc_1.pdb")
 ```
 
 We can view this trajectory in Mol-star...
-
-
-

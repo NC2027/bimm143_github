@@ -10,16 +10,16 @@ toc: TRUE
 
 We ran 3 Alphafold2 Predictions,
 
-- HIV-PR_monomer
-- HIV-PR_dimer
-- My find-a-gene protein sequence
+-   HIV-PR_monomer
+-   HIV-PR_dimer
+-   My find-a-gene protein sequence
 
 Here we analyze the resulting models and make some diagnostic plots that inform on model reliability
 
 ## HIV-PR Monomer
 
 ```{r}
-results_dir <- "/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b"
+results_dir <- "HIV_monomer_94b5b"
 
 list.files(path=results_dir, 
            full.names = F, 
@@ -27,9 +27,9 @@ list.files(path=results_dir,
 ```
 
 ```{r, input}
-pdb_files <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b", 
-           full.names = T, 
-           pattern = ".pdb")
+pdb_files <- list.files(path="HIV_monomer_94b5b",
+          full.names = T, 
+          pattern = ".pdb")
 ```
 
 ```{r, read_pdbs}
@@ -38,11 +38,13 @@ library(bio3d)
 pdbs <- pdbaln(pdb_files, fit = TRUE, exefile = "msa")
 pdbs
 ```
+
 Calculate the RMSD of all models to each other
 
 ```{r}
 rd <- rmsd(pdbs, fit=T)
 ```
+
 ```{r}
 range(rd)
 ```
@@ -54,6 +56,7 @@ colnames(rd) <- paste0("m",1:5)
 rownames(rd) <- paste0("m",1:5)
 pheatmap(rd)
 ```
+
 ```{r}
 # Read a reference PDB structure
 pdb <- read.pdb("1hsg")
@@ -67,6 +70,7 @@ points(pdbs$b[4,], typ="l", col="darkgreen")
 points(pdbs$b[5,], typ="l", col="orange")
 abline(v=100, col="gray")
 ```
+
 ```{r}
 core <- core.find(pdbs)
 ```
@@ -74,10 +78,10 @@ core <- core.find(pdbs)
 ```{r}
 core.inds <- print(core, vol=0.5)
 ```
+
 ```{r}
 xyz <- pdbfit(pdbs, core.inds, outpath="corefit_structures")
 ```
-
 
 Calculate RMSF - how far apart each amino-acid is across all 5 Alphafold models
 
@@ -90,7 +94,7 @@ plot.bio3d(rf)
 ### Residue Conservation
 
 ```{r}
-aln_file <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b",
+aln_file <- list.files(path="HIV_monomer_94b5b",
                        pattern=".a3m$",
                         full.names = TRUE)
 
@@ -100,7 +104,6 @@ aln <- read.fasta(aln_file[1], to.upper = TRUE)
 ```{r}
 # aln
 ```
-
 
 ```{r}
 sim <- conserv(aln)
@@ -114,6 +117,7 @@ plot(sim, typ="p")
 con <- consensus(aln, cutoff = 0.9)
 con$seq
 ```
+
 ```{r}
 m1.pdb <- read.pdb(pdb_files[1])
 occ <- vec2resno(sim[1:99], m1.pdb$atom$resno)
@@ -138,7 +142,7 @@ abline(v=100, col="gray")
 ### Read the AF models
 
 ```{r}
-pdb_files <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIVPrDimer_23119", 
+pdb_files <- list.files(path="HIVPrDimer_23119", 
            full.names = T, 
            pattern = ".pdb")
 ```
@@ -177,7 +181,7 @@ plot.bio3d(rf)
 ### Residue Conservation
 
 ```{r}
-aln_file <- list.files(path="/Users/nancycao/Desktop/UCSD/BIMM 143/Week6_Lab11/HIV_monomer_94b5b",
+aln_file <- list.files(path="HIV_monomer_94b5b",
                        pattern=".a3m$",
                         full.names = TRUE)
 
@@ -188,11 +192,11 @@ aln <- read.fasta(aln_file[1], to.upper = TRUE)
 dim(aln$ali)
 ```
 
-
 ```{r}
 sim <- conserv(aln)
 plot(sim, typ="p")
 ```
+
 ```{r}
 plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
        ylab="Conservation Score")
@@ -221,6 +225,7 @@ points(pdbs$b[4,], typ="l", col="darkgreen")
 points(pdbs$b[5,], typ="l", col="orange")
 abline(v=100, col="gray")
 ```
+
 ```{r}
 library(jsonlite)
 
@@ -248,6 +253,7 @@ plot.dmat(pae1$pae,
           xlab="Residue Position (i)",
           ylab="Residue Position (j)")
 ```
+
 ```{r}
 plot.dmat(pae5$pae, 
           xlab="Residue Position (i)",
@@ -255,6 +261,7 @@ plot.dmat(pae5$pae,
           grid.col = "black",
           zlim=c(0,30))
 ```
+
 ```{r}
 plot.dmat(pae1$pae, 
           xlab="Residue Position (i)",
@@ -263,20 +270,14 @@ plot.dmat(pae1$pae,
           zlim=c(0,30))
 ```
 
-
 ## 3. My Find-a-Gene Sequence
 
 ### Read the AF Model
 
-
 ### RMSD
-
 
 ### RMSF
 
-
 ### Residue Conservation
 
-
 ### pLDDT & PAE score plots
-
