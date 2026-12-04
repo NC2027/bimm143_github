@@ -1,4 +1,4 @@
-I turned my GitHub repo into a live website for BIMM 143:
+How I turned my GitHub repo into a live website for BIMM 143:
 
 - opened `bimm143_github` repo
 - clicked `Settings`
