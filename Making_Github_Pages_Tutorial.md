@@ -1,5 +1,6 @@
-How I turned my GitHub repo into a live website for BIMM 143:
+How I turned my BIMM 143 GitHub repo into a live portfolio website
 
+Created Github website from repo:
 - opened `bimm143_github` repo
 - clicked `Settings`
 - under `Code, planning, and automation`, clicked on `Pages`
@@ -11,5 +12,10 @@ How I turned my GitHub repo into a live website for BIMM 143:
 - theme: jekyll-theme-minimal
 - logo: https://bioboot.github.io/bimm143_F18/assets/img/logo.png
 - title: Nancy's Bioinformatics Class Portfolio (BIMM143, Fall 2026)
-- website should be reconfigured
+- website was reconfigured to the jekyll minimal theme
+
+Uploaded class folders:
+
 - 
+
+
